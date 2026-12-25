@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مدیریت مشاوره" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>مدیریت دانش‌آموزان و یادآور مشاوره</title>
+
+  <!-- آیکون وب‌اپ برای صفحه اصلی -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%233b82f6%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22>🎓</text></svg>" />
+
+  <!-- فونت وزیر -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-gradient: radial-gradient(circle at top right, #1e293b 0%, #0b1120 45%);
+      --card: rgba(30, 41, 59, 0.85);
+      --card-solid: #1e293b;
+      --input-bg: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --border: rgba(148, 163, 184, 0.18);
+      --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 50%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --input-bg: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-glow: rgba(37, 99, 235, 0.2);
+      --border: rgba(15, 23, 42, 0.1);
+      --shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 36px);
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* هدر */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 18px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 8px 20px -4px var(--primary-glow);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.15s ease;
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.92);
+    }
+
+    /* بنر هشدار */
+    .alert-banner {
+      display: none;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      backdrop-filter: blur(8px);
+    }
+
+    /* کارت‌های آماری */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .stat-value.warn {
+      color: var(--warning);
+    }
+
+    .stat-value.primary {
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* نوار ابزار */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    /* فرم ثبت */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    input[dir="ltr"] {
+      text-align: left;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 8px 20px -4px var(--primary-glow);
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    /* جست‌وجو و فیلتر لیست */
+    .list-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      background: var(--card);
+    }
+
+    /* کارت‌های دانش‌آموز */
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .item-card.urgent {
+      border-color: var(--warning);
+      background: linear-gradient(145deg, var(--card-solid), rgba(245, 158, 11, 0.12));
+    }
+
+    .item-card.expired {
+      border-color: var(--danger);
+      opacity: 0.88;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-exp {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .item-dates {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    /* نوار پیشرفت دوره ۳۰ روزه */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--success);
+      transition: width 0.4s ease;
+    }
+
+    .progress-fill.warn {
+      background: var(--warning);
+    }
+
+    .progress-fill.exp {
+      background: var(--danger);
+    }
+
+    .item-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-del {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+    }
+
+    @media (max-width: 420px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .stat-value {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <h1>مدیریت مشاوره دانش‌آموزان</h1>
+          <p>دوره ۳۰ روزه با تاریخ شمسی و یادآور هوشمند</p>
+        </div>
+      </div>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="تغییر تم">☀️</button>
+    </header>
+
+    <div id="urgentBanner" class="alert-banner"></div>
+
+    <!-- کارت‌های آماری -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value primary" id="statTotal">۰</div>
+        <div class="stat-label">کل دانش‌آموزان</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value warn" id="statUrgent">۰</div>
+        <div class="stat-label">نزدیک به پایان</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statRevenue">۰</div>
+        <div class="stat-label">مجموع (تومان)</div>
+      </div>
+    </div>
+
+    <!-- نوار ابزار -->
+    <div class="toolbar">
+      <button id="notifBtn" class="tool-btn" onclick="requestNotifPermission()">🔔 نوتیفیکیشن</button>
+      <button class="tool-btn" onclick="exportBackup()">📤 پشتیبان‌گیری</button>
+      <button class="tool-btn" onclick="document.getElementById('importFile').click()">📥 بازیابی</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+
+    <!-- فرم افزودن -->
+    <div class="card">
+      <div class="card-title">✨ ثبت دانش‌آموز جدید</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="studentName">نام دانش‌آموز</label>
+          <input type="text" id="studentName" placeholder="مثلاً: علی محمدی" />
+        </div>
+
+        <div class="form-group">
+          <label for="consultingFee">هزینه مشاوره (تومان)</label>
+          <input type="text" id="consultingFee" inputmode="numeric" placeholder="مثلاً: 1,500,000" oninput="formatFeeInput(this)" />
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">تاریخ شروع (شمسی)</label>
+          <input type="text" id="startDate" dir="ltr" inputmode="numeric" placeholder="1405/10/02" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="addStudent()">+ ثبت در لیست مشاوره</button>
+    </div>
+
+    <!-- جست‌وجو -->
+    <div class="list-controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 جست‌وجو بر اساس نام دانش‌آموز..." oninput="renderList()" />
+    </div>
+
+    <div id="studentList"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ios_student_consulting_v2';
+    const THEME_KEY = 'student_consulting_theme';
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const COURSE_DAYS = 30;
+    let students = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    // مدیریت تم Dark / Light
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    // تبدیل اعداد فارسی/عربی به انگلیسی
+    function toEnglishDigits(str) {
+      return String(str)
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    // تبدیل میلادی به شمسی
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      const gy2 = (gm > 2) ? (gy + 1) : gy;
+      let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+      let jy = -1595 + (33 * Math.floor(days / 12053));
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+      return [jy, jm, jd];
+    }
+
+    // تبدیل شمسی به میلادی
+    function jalaliToGregorian(jy, jm, jd) {
+      jy += 1595;
+      let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      let gy = 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm;
+      for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      return [gy, gm, gd];
+    }
+
+    function getTodayShamsiStr() {
+      const now = new Date();
+      const [jy, jm, jd] = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const pad = n => String(n).padStart(2, '0');
+      return `${jy}/${pad(jm)}/${pad(jd)}`;
+    }
+
+    function formatShamsiFromTimestamp(ts) {
+      const d = new Date(ts);
+      const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const pad = n => String(n).padStart(2, '0');
+      return `${jy}/${pad(jm)}/${pad(jd)}`;
+    }
+
+    function parseShamsiDate(str) {
+      const cleaned = toEnglishDigits(str).trim().replace(/-/g, '/');
+      const parts = cleaned.split('/');
+      if (parts.length !== 3) return null;
+      const jy = parseInt(parts[0], 10);
+      const jm = parseInt(parts[1], 10);
+      const jd = parseInt(parts[2], 10);
+      if (isNaN(jy) || isNaN(jm) || isNaN(jd)) return null;
+      if (jy < 1300 || jy > 1500 || jm < 1 || jm > 12 || jd < 1 || jd > 31) return null;
+      if (jm > 6 && jd > 30) return null;
+      const [gy, gm, gd] = jalaliToGregorian(jy, jm, jd);
+      const dateObj = new Date(gy, gm - 1, gd, 12, 0, 0);
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        timestamp: dateObj.getTime(),
+        formatted: `${jy}/${pad(jm)}/${pad(jd)}`
+      };
+    }
+
+    function formatFeeInput(input) {
+      const raw = toEnglishDigits(input.value).replace(/[^\d]/g, '');
+      input.value = raw ? Number(raw).toLocaleString('en-US') : '';
+    }
+
+    // مانیفست داینامیک PWA
+    const manifest = {
+      name: "مدیریت دانش‌آموزان و یادآور مشاوره",
+      short_name: "مدیریت مشاوره",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0b1120",
+      theme_color: "#0b1120",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%233b82f6'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white'>🎓</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+    document.head.appendChild(manifestLink);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        showToast('مرورگر شما از نوتیفیکیشن پشتیبانی نمی‌کند');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          showToast('مجوز نوتیفیکیشن فعال شد!');
+          document.getElementById('notifBtn').style.display = 'none';
+          checkReminders(true);
+        } else {
+          showToast('دسترسی نوتیفیکیشن رد شد');
+        }
+      });
+    }
+
+    function addStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const feeRaw = toEnglishDigits(document.getElementById('consultingFee').value).replace(/[^\d]/g, '');
+      const fee = parseInt(feeRaw, 10);
+      const parsedStart = parseShamsiDate(document.getElementById('startDate').value);
+
+      if (!name) return showToast('لطفاً نام دانش‌آموز را وارد کنید');
+      if (!feeRaw || isNaN(fee) || fee <= 0) return showToast('لطفاً هزینه مشاوره را درست وارد کنید');
+      if (!parsedStart) return showToast('فرمت تاریخ شمسی درست نیست (مثال: 1405/10/02)');
+
+      const startAt = parsedStart.timestamp;
+      const expiresAt = startAt + (COURSE_DAYS * ONE_DAY_MS);
+
+      students.unshift({
+        id: Date.now(),
+        name,
+        fee,
+        startDateShamsi: parsedStart.formatted,
+        startAt,
+        expiresAt,
+        notified: false
+      });
+
+      saveAndRender();
+
+      document.getElementById('studentName').value = '';
+      document.getElementById('consultingFee').value = '';
+      document.getElementById('startDate').value = getTodayShamsiStr();
+
+      showToast('دانش‌آموز با موفقیت ثبت شد!');
+      checkReminders(true);
+    }
+
+    function deleteStudent(id) {
+      if (!confirm('آیا این مورد حذف شود؟')) return;
+      students = students.filter(item => item.id !== id);
+      saveAndRender();
+      showToast('حذف شد');
+    }
+
+    function downloadCalendarAlarm(id) {
+      const item = students.find(s => s.id === id);
+      if (!item) return;
+
+      let alarmDate = new Date(item.expiresAt - ONE_DAY_MS);
+      if (alarmDate.getTime() <= Date.now()) {
+        alarmDate = new Date(Date.now() + 5 * 60 * 1000);
+      }
+
+      const pad = n => String(n).padStart(2, '0');
+      const fmt = d =>
+        d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' +
+        pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ConsultingReminder//FA',
+        'BEGIN:VEVENT',
+        `UID:${item.id}@consultingreminder`,
+        `DTSTAMP:${fmt(new Date())}`,
+        `DTSTART:${fmt(alarmDate)}`,
+        `DTEND:${fmt(new Date(alarmDate.getTime() + 15 * 60 * 1000))}`,
+        `SUMMARY:⏳ پایان دوره مشاوره: ${item.name} (۱ روز مانده)`,
+        `DESCRIPTION:هزینه: ${Number(item.fee).toLocaleString('fa-IR')} تومان | شروع: ${item.startDateShamsi}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:دوره مشاوره ${item.name} فردا به پایان می‌رسد!`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `consulting-${item.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `students-backup-${getTodayShamsiStr().replace(/\//g, '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            students = imported;
+            saveAndRender();
+            showToast('اطلاعات بازیابی شد');
+          }
+        } catch {
+          showToast('فایل پشتیبان معتبر نیست');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function checkReminders(forceNotify = false) {
+      const now = Date.now();
+      const urgentItems = [];
+
+      students.forEach(item => {
+        const remainingMs = item.expiresAt - now;
+        if (remainingMs > 0 && remainingMs <= ONE_DAY_MS) {
+          urgentItems.push(item.name);
+          if (('Notification' in window) && Notification.permission === 'granted' && (!item.notified || forceNotify)) {
+            new Notification('⏳ هشدار پایان دوره مشاوره (۱ روز مانده)', {
+              body: `دوره مشاوره «${item.name}» فردا به پایان می‌رسد!`
+            });
+            item.notified = true;
+          }
+        }
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+
+      const banner = document.getElementById('urgentBanner');
+      if (urgentItems.length > 0) {
+        banner.style.display = 'block';
+        banner.innerHTML = `⚠️ <strong>هشدار:</strong> کمتر از ۱ روز تا پایان دوره مشاوره این دانش‌آموزان مانده:<br>• ${urgentItems.join('<br>• ')}`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      renderList();
+      checkReminders(false);
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('studentList');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const now = Date.now();
+
+      // به‌روزرسانی آمار کلی
+      const totalRevenue = students.reduce((sum, s) => sum + (Number(s.fee) || 0), 0);
+      const urgentCount = students.filter(s => (s.expiresAt - now) > 0 && (s.expiresAt - now) <= ONE_DAY_MS).length;
+
+      document.getElementById('statTotal').textContent = students.length.toLocaleString('fa-IR');
+      document.getElementById('statUrgent').textContent = urgentCount.toLocaleString('fa-IR');
+      document.getElementById('statRevenue').textContent = totalRevenue.toLocaleString('fa-IR');
+
+      const filtered = students.filter(s => s.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${query ? 'دانش‌آموزی با این نام پیدا نشد.' : 'هنوز هیچ دانش‌آموزی ثبت نشده است.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const diffMs = item.expiresAt - now;
+        const diffDays = Math.ceil(diffMs / ONE_DAY_MS);
+        const progressPercent = Math.max(0, Math.min(100, (diffMs / (COURSE_DAYS * ONE_DAY_MS)) * 100));
+
+        let cardClass = 'item-card';
+        let badgeClass = 'badge badge-ok';
+        let progressClass = 'progress-fill';
+        let badgeText = `${diffDays.toLocaleString('fa-IR')} روز مانده`;
+
+        if (diffMs <= 0) {
+          cardClass += ' expired';
+          badgeClass = 'badge badge-exp';
+          progressClass += ' exp';
+          badgeText = 'پایان یافته';
+        } else if (diffMs <= ONE_DAY_MS) {
+          cardClass += ' urgent';
+          badgeClass = 'badge badge-warn';
+          progressClass += ' warn';
+          badgeText = 'کمتر از ۱ روز!';
+        }
+
+        const feeFormatted = Number(item.fee).toLocaleString('fa-IR');
+        const endDateShamsi = formatShamsiFromTimestamp(item.expiresAt);
+
+        return `
+          <div class="${cardClass}">
+            <div class="item-top">
+              <span class="item-title">🎓 ${item.name}</span>
+              <span class="${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="item-meta">
+              <span style="color:var(--muted)">هزینه مشاوره</span>
+              <strong>${feeFormatted} تومان</strong>
+            </div>
+            <div class="item-dates">
+              <span>📅 شروع: ${item.startDateShamsi}</span>
+              <span>⏳ پایان: ${endDateShamsi}</span>
+            </div>
+            <div class="progress-track">
+              <div class="${progressClass}" style="width: ${progressPercent}%"></div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm" onclick="downloadCalendarAlarm(${item.id})">📅 ثبت آلارم در تقویم</button>
+              <button class="btn-sm btn-del" onclick="deleteStudent(${item.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('startDate').value = getTodayShamsiStr();
+
+    if (!('Notification' in window) || Notification.permission === 'granted') {
+      document.getElementById('notifBtn').style.display = 'none';
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        renderList();
+        checkReminders(false);
+      }
+    });
+
+    renderList();
+    checkReminders(false);
+    setInterval(() => {
+      renderList();
+      checkReminders(false);
+    }, 60000);
+  </script>
+</body>
+</html>
+
+          
